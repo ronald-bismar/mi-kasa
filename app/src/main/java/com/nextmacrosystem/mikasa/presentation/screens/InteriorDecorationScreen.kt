@@ -3,13 +3,6 @@ package com.nextmacrosystem.mikasa.presentation.screens
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,17 +25,13 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -104,7 +93,7 @@ fun InteriorDecorationScreen() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(Color(0xFFF5E6D3))
     ) {
         // Imagen de fondo
         Image(
@@ -125,8 +114,8 @@ fun InteriorDecorationScreen() {
                     .background(
                         Brush.horizontalGradient(
                             colors = listOf(
-                                MaterialTheme.colorScheme.primary,
-                                MaterialTheme.colorScheme.secondary
+                                Color(0xFFE8755E),
+                                Color(0xFFED9485)
                             )
                         )
                     )
@@ -147,14 +136,15 @@ fun InteriorDecorationScreen() {
                         Icon(
                             imageVector = Icons.Default.Home,
                             contentDescription = "Home",
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = Color(0xFFE8755E),
                             modifier = Modifier.padding(8.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "Mi Kasa",
-                        style = MaterialTheme.typography.headlineSmall,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Medium,
                         color = Color.White
                     )
                 }
@@ -163,8 +153,9 @@ fun InteriorDecorationScreen() {
             // Título de la sección
             Text(
                 text = "Decoración de interiores",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Normal,
+                color = Color.Black,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
             )
 
@@ -207,27 +198,22 @@ fun InteriorDecorationScreen() {
                     }
                 } else {
                     // Grid de imágenes capturadas
-                    AnimatedVisibility(
-                        visible = capturedImages.isNotEmpty(),
-                        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-                        exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut()
-                    ) {
-                        ImagePreviewGrid(
-                            images = capturedImages,
-                            onRemoveImage = { uri ->
-                                capturedImages = capturedImages.filter { it != uri }
-                            },
-                            onAddImage = { imagePickerLauncher.launch("image/*") }
-                        )
-                    }
+                    ImagePreviewGrid(
+                        images = capturedImages,
+                        onRemoveImage = { uri ->
+                            capturedImages = capturedImages.filter { it != uri }
+                        },
+                        onAddImage = { imagePickerLauncher.launch("image/*") }
+                    )
 
                     Spacer(modifier = Modifier.height(24.dp))
 
                     // Sección de Estilos
                     Text(
                         text = "Estilos",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.Black,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
 
@@ -250,8 +236,9 @@ fun InteriorDecorationScreen() {
                     // Sección de Paleta de colores
                     Text(
                         text = "Paleta de colores",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.Black,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
 
@@ -268,43 +255,6 @@ fun InteriorDecorationScreen() {
                     }
 
                     Spacer(modifier = Modifier.height(24.dp))
-
-                    // Botón de Generar Diseño
-                    if (selectedStyle != null && selectedPalette != null) {
-                        Button(
-                            onClick = {
-                                // Aquí iría la lógica para generar el diseño usando la API
-                                // Por ejemplo, enviar imágenes, estilo y paleta a un servicio
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Generar Diseño", style = MaterialTheme.typography.labelLarge)
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    // Botón flotante para agregar imagen
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        FloatingActionButton(
-                            onClick = { imagePickerLauncher.launch("image/*") },
-                            modifier = Modifier
-                                .size(56.dp)
-                                .align(Alignment.BottomCenter)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Add,
-                                contentDescription = "Agregar imagen",
-                                tint = Color.White
-                            )
-                        }
-                    }
                 }
             }
         }
@@ -387,16 +337,17 @@ fun StyleCard(
     onSelect: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val borderColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-        animationSpec = tween(durationMillis = 300)
-    )
-
     Card(
         modifier = modifier
             .aspectRatio(0.9f)
             .clickable { onSelect() }
-            .border(3.dp, borderColor, RoundedCornerShape(16.dp)),
+            .then(
+                if (isSelected) {
+                    Modifier.border(3.dp, Color(0xFFE8755E), RoundedCornerShape(16.dp))
+                } else {
+                    Modifier
+                }
+            ),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
@@ -419,8 +370,9 @@ fun StyleCard(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = style.name,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Normal,
+                color = Color.Black,
                 textAlign = TextAlign.Center
             )
         }
@@ -433,18 +385,19 @@ fun ColorPaletteRow(
     isSelected: Boolean,
     onSelect: () -> Unit
 ) {
-    val borderColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-        animationSpec = tween(durationMillis = 300)
-    )
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp)
             .clip(RoundedCornerShape(12.dp))
             .clickable { onSelect() }
-            .border(3.dp, borderColor, RoundedCornerShape(12.dp)),
+            .then(
+                if (isSelected) {
+                    Modifier.border(3.dp, Color(0xFFE8755E), RoundedCornerShape(12.dp))
+                } else {
+                    Modifier
+                }
+            ),
         horizontalArrangement = Arrangement.spacedBy(0.dp)
     ) {
         palette.colors.forEach { color ->

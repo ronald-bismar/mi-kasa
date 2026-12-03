@@ -2,12 +2,11 @@ package com.nextmacrosystem.mikasa.presentation.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,30 +28,57 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.nextmacrosystem.mikasa.R
 import com.nextmacrosystem.mikasa.presentation.components.CategoryCard
 import com.nextmacrosystem.mikasa.presentation.navigation.Screen
+import kotlinx.coroutines.delay
+
+data class Category(
+    val title: String,
+    val imageRes: Int,
+    val onClick: () -> Unit,
+    val contentDescription: String
+)
 
 @Composable
 fun HomeScreen(onNavigateToNewScreen: (Screen) -> Unit) {
-    var isVisible by remember { mutableStateOf(false) }
+    val categories = listOf(
+        Category(
+            title = "Decoración de interiores",
+            imageRes = R.drawable.interior_decoration,
+            onClick = { onNavigateToNewScreen(Screen.InteriorDecoration) },
+            contentDescription = "Navegar a decoración de interiores"
+        ),
+        Category(
+            title = "Decoración de exteriores",
+            imageRes = R.drawable.exterior_decoration,
+            onClick = {},
+            contentDescription = "Navegar a decoración de exteriores"
+        ),
+        Category(
+            title = "Planifica la construcción",
+            imageRes = R.drawable.construction_planning,
+            onClick = {},
+            contentDescription = "Navegar a planificación de construcción"
+        )
+    )
 
-    // Trigger animation on composition
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        isVisible = true
+    val visibleCards = remember { mutableStateListOf<Boolean>().apply { repeat(categories.size) { add(false) } } }
+
+    LaunchedEffect(Unit) {
+        categories.forEachIndexed { index, _ ->
+            delay(200L * index)
+            visibleCards[index] = true
+        }
     }
 
     Box(
@@ -63,8 +89,8 @@ fun HomeScreen(onNavigateToNewScreen: (Screen) -> Unit) {
 
         Image(modifier = Modifier.fillMaxSize(), painter =
             painterResource(R.drawable.background),
-            contentDescription = "backgroundImage",
-            contentScale = ContentScale.FillBounds
+            contentDescription = "Imagen de fondo de la aplicación Mi Kasa",
+            contentScale = ContentScale.Fit
         )
 
         Column(
@@ -72,7 +98,7 @@ fun HomeScreen(onNavigateToNewScreen: (Screen) -> Unit) {
                 .fillMaxSize()
                 .animateContentSize(animationSpec = tween(durationMillis = 500))
         ) {
-            // Header con gradiente coral
+            // Header con gradiente sutil
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -80,8 +106,8 @@ fun HomeScreen(onNavigateToNewScreen: (Screen) -> Unit) {
                     .background(
                         Brush.horizontalGradient(
                             colors = listOf(
-                                MaterialTheme.colorScheme.primary,
-                                MaterialTheme.colorScheme.secondary
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
+                                MaterialTheme.colorScheme.surfaceVariant
                             )
                         )
                     )
@@ -97,11 +123,12 @@ fun HomeScreen(onNavigateToNewScreen: (Screen) -> Unit) {
                     Surface(
                         modifier = Modifier.size(40.dp),
                         shape = RoundedCornerShape(50),
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.surface,
+                        shadowElevation = 4.dp
                     ) {
                         Icon(
                             imageVector = Icons.Default.Home,
-                            contentDescription = "Home",
+                            contentDescription = "Icono de inicio",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(8.dp)
                         )
@@ -110,7 +137,7 @@ fun HomeScreen(onNavigateToNewScreen: (Screen) -> Unit) {
                     Text(
                         text = "Mi Kasa",
                         style = MaterialTheme.typography.headlineSmall,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -123,41 +150,30 @@ fun HomeScreen(onNavigateToNewScreen: (Screen) -> Unit) {
                     .animateContentSize(animationSpec = tween(durationMillis = 500))
             ) {
                 Text(
-                    text = "Que quieres diseñar hoy?",
+                    text = "¿Qué quieres diseñar hoy?",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.padding(bottom = 24.dp)
                 )
 
-                AnimatedVisibility(
-                    visible = isVisible,
-                    enter = fadeIn(animationSpec = tween(600)) + scaleIn(initialScale = 0.8f, animationSpec = tween(600)),
-                    exit = fadeOut() + scaleOut()
-                ) {
-                    Column {
-                        // Card 1: Decoración de interiores
-                        CategoryCard(
-                            title = "Decoración de interiores",
-                            imageRes = R.drawable.interior_decoration,
-                        ){
-                            onNavigateToNewScreen(Screen.InteriorDecoration)
+                categories.forEachIndexed { index, category ->
+                    AnimatedVisibility(
+                        visible = visibleCards[index],
+                        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(animationSpec = tween(600)),
+                        exit = fadeOut() + scaleOut()
+                    ) {
+                        Column {
+                            CategoryCard(
+                                title = category.title,
+                                imageRes = category.imageRes,
+                            ) {
+                                category.onClick()
+                            }
+
+                            if (index < categories.size - 1) {
+                                Spacer(modifier = Modifier.height(20.dp))
+                            }
                         }
-
-                        Spacer(modifier = Modifier.height(20.dp))
-
-                        // Card 2: Decoración de exteriores
-                        CategoryCard(
-                            title = "Decoración de exteriores",
-                            imageRes = R.drawable.exterior_decoration,
-                        ){}
-
-                        Spacer(modifier = Modifier.height(20.dp))
-
-                        // Card 3: Planifica la construcción
-                        CategoryCard(
-                            title = "Planifica la construcción",
-                            imageRes = R.drawable.construction_planning,
-                        ){}
                     }
                 }
             }
